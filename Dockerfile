@@ -22,6 +22,8 @@ FROM alpine:latest
 RUN apk --no-cache add ca-certificates
 
 # Create non-root user for OpenShift SCC compliance
+# Note: OpenShift will assign a user ID from the allowed range [1001000000, 1001009999]
+# The USER directive will be overridden by OpenShift's security context
 RUN addgroup -g 1001 appgroup && \
     adduser -D -u 1001 -G appgroup appuser
 
@@ -30,10 +32,11 @@ WORKDIR /app
 # Copy binary from builder
 COPY --from=builder /build/test-writer .
 
-# Change ownership to non-root user
-RUN chown -R appuser:appgroup /app
+# Make binary executable and set permissions for OpenShift user assignment
+RUN chmod 755 /app/test-writer && \
+    chown -R appuser:appgroup /app
 
-# Switch to non-root user
+# Switch to non-root user (will be overridden by OpenShift)
 USER appuser
 
 # Default mount path
