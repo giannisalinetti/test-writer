@@ -1,0 +1,14 @@
+apiVersion: v2
+name: test-writer
+description: A Helm chart for test-writer application that writes to persistent volumes on OpenShift
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+keywords:
+  - storage
+  - testing
+  - persistent-volume
+maintainers:
+  - name: PosteItaliane Team
+home: https://github.com/posteitaliane/test-writer
+

@@ -1,0 +1,88 @@
+# Default values for test-writer
+# This is a YAML-formatted file.
+
+replicaCount: 1
+
+image:
+  # Full image path (overrides registry, repository, and tag if set)
+  # Example: "registry.example.com/namespace/test-writer:1.0.0"
+  # If not set, image will be constructed from registry, repository, and tag below
+  fullImage: ""
+  # Image registry (optional, for private registries)
+  # Example: "registry.example.com" or "quay.io"
+  registry: quay.io
+  # Image repository/name
+  # Example: "test-writer" or "namespace/test-writer"
+  repository: gbsalinetti/test-writer
+  # Image tag
+  tag: "latest"
+  # Image pull policy
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  # Specifies whether a service account should be created
+  create: true
+  # Annotations to add to the service account
+  annotations: {}
+  # The name of the service account to use.
+  # If not set and create is true, a name is generated using the fullname template
+  name: ""
+
+podAnnotations: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1001
+  fsGroup: 1001
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: true
+
+# Application configuration
+app:
+  # Write size in MB
+  writeSizeMB: 10
+  # Mount path for the persistent volume
+  mountPath: /data
+  # Write interval (e.g., "1m", "30s", "2m")
+  interval: "1m"
+
+# Persistent Volume Claim configuration
+persistentVolumeClaim:
+  # Specifies whether a PVC should be created
+  create: true
+  # Name of the PVC (if not set, uses fullname template)
+  name: ""
+  # Storage size
+  size: 10Gi
+  # Storage class (empty for default)
+  storageClassName: ""
+  # Access mode
+  accessMode: ReadWriteOnce
+  # Annotations for PVC
+  annotations: {}
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 128Mi
+  requests:
+    cpu: 100m
+    memory: 64Mi
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
