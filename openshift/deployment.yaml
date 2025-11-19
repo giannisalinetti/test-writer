@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: test-writer
+  namespace: test-writer
+  labels:
+    app: test-writer
+    app.kubernetes.io/name: test-writer
+    app.kubernetes.io/component: writer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: test-writer
+  template:
+    metadata:
+      labels:
+        app: test-writer
+        app.kubernetes.io/name: test-writer
+        app.kubernetes.io/component: writer
+    spec:
+      serviceAccountName: test-writer
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        fsGroup: 1001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: test-writer
+        image: quay.io/gbsalinetti/test-writer:latest
+        imagePullPolicy: IfNotPresent
+        args:
+          - "-size=10"
+          - "-path=/data"
+          - "-interval=1m"
+        volumeMounts:
+        - name: data-volume
+          mountPath: /data
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "500m"
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+      volumes:
+      - name: data-volume
+        persistentVolumeClaim:
+          claimName: test-writer-pvc
+
